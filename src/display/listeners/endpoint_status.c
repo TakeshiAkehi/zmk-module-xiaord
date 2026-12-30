@@ -140,7 +140,14 @@ void endpoint_status_update_label(lv_obj_t *lbl, struct endpoint_state state)
 	LOG_DBG("preferred=%d selected=%d", state.preferred_endpoint.transport,
 		state.selected_endpoint.transport);
 
-	if (!zmk_endpoint_instance_eq(state.preferred_endpoint, state.selected_endpoint)) {
+	/* USB works and Bluetooth is only the preferred output because it was toggled
+	 * at some time: without a paired host on the profile that is no fault. */
+	bool usb_without_ble_host = state.selected_endpoint.transport == ZMK_TRANSPORT_USB &&
+				    state.preferred_endpoint.transport == ZMK_TRANSPORT_BLE &&
+				    !state.active_profile_bonded;
+
+	if (!usb_without_ble_host &&
+	    !zmk_endpoint_instance_eq(state.preferred_endpoint, state.selected_endpoint)) {
 		strcat(text, " " LV_SYMBOL_WARNING);
 	}
 

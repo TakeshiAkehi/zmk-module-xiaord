@@ -50,6 +50,16 @@ static void update_datetime(lv_timer_t *t)
 {
 	ARG_UNUSED(t);
 
+	/* ZMK raises no event when the preferred output changes but the output in use
+	 * stays the same (USB/Bluetooth toggled while only USB is there). */
+	static struct zmk_endpoint_instance s_preferred;
+	struct zmk_endpoint_instance preferred = zmk_endpoint_get_preferred();
+
+	if (!zmk_endpoint_instance_eq(preferred, s_preferred)) {
+		s_preferred = preferred;
+		endpoint_status_request_refresh();
+	}
+
 	struct rtc_time time = {};
 
 	if (rtc_get_time(s_rtc, &time) != 0) {
